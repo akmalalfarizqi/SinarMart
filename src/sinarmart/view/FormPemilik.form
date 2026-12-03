@@ -81,6 +81,10 @@
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="btnBukaGudang" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
+                  <Component id="btnPenerimaan" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="btnRetur" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
                   <Component id="btnLogout" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
               </Group>
@@ -94,6 +98,8 @@
                       <Component id="lblJudul" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="btnBukaKasir" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="btnBukaGudang" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnPenerimaan" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnRetur" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="btnLogout" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
@@ -126,6 +132,22 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnBukaGudangActionPerformed"/>
           </Events>
         </Component>
+        <Component class="javax.swing.JButton" name="btnPenerimaan">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Penerimaan"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPenerimaanActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnRetur">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Retur"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnReturActionPerformed"/>
+          </Events>
+        </Component>
         <Component class="javax.swing.JButton" name="btnLogout">
           <Properties>
             <Property name="text" type="java.lang.String" value="Keluar"/>
@@ -149,11 +171,13 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
                   <Component id="lblTotalTransaksi" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="28" max="-2" attributes="0"/>
                   <Component id="lblTotalPenjualan" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="28" max="-2" attributes="0"/>
                   <Component id="lblLabaKotor" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace pref="140" max="32767" attributes="0"/>
+                  <EmptySpace pref="120" max="32767" attributes="0"/>
+                  <Component id="cmbPeriode" min="-2" pref="100" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
                   <Component id="btnRefresh" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
               </Group>
@@ -167,6 +191,7 @@
                       <Component id="lblTotalTransaksi" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="lblTotalPenjualan" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="lblLabaKotor" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="cmbPeriode" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="btnRefresh" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
@@ -196,12 +221,30 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="13" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Perkiraan Laba Kotor: Rp0"/>
+            <Property name="text" type="java.lang.String" value="Laba Kotor: Rp0"/>
           </Properties>
+        </Component>
+        <Component class="javax.swing.JComboBox" name="cmbPeriode">
+          <Properties>
+            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+              <StringArray count="4">
+                <StringItem index="0" value="Semua"/>
+                <StringItem index="1" value="Harian"/>
+                <StringItem index="2" value="Mingguan"/>
+                <StringItem index="3" value="Bulanan"/>
+              </StringArray>
+            </Property>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbPeriodeActionPerformed"/>
+          </Events>
+          <AuxValues>
+            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+          </AuxValues>
         </Component>
         <Component class="javax.swing.JButton" name="btnRefresh">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Muat Ulang Laporan"/>
+            <Property name="text" type="java.lang.String" value="Muat Ulang"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRefreshActionPerformed"/>
@@ -214,7 +257,7 @@
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="12" style="1"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Barang Terlaris"/>
+        <Property name="text" type="java.lang.String" value="Barang Terlaris &amp; Laba Kotor per Barang"/>
       </Properties>
     </Component>
     <Container class="javax.swing.JScrollPane" name="jScrollPane1">
@@ -227,11 +270,12 @@
         <Component class="javax.swing.JTable" name="tblTerlaris">
           <Properties>
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-              <Table columnCount="4" rowCount="0">
+              <Table columnCount="5" rowCount="0">
                 <Column editable="false" title="Kode" type="java.lang.Object"/>
                 <Column editable="false" title="Nama Barang" type="java.lang.Object"/>
                 <Column editable="false" title="Terjual" type="java.lang.Object"/>
                 <Column editable="false" title="Omzet" type="java.lang.Object"/>
+                <Column editable="false" title="Laba Kotor" type="java.lang.Object"/>
               </Table>
             </Property>
           </Properties>

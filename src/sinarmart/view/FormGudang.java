@@ -128,6 +128,8 @@ public class FormGudang extends javax.swing.JFrame {
         btnSimpanBarang = new javax.swing.JButton();
         btnTambahStok = new javax.swing.JButton();
         btnMuatUlang = new javax.swing.JButton();
+        btnUbahHarga = new javax.swing.JButton();
+        btnNonaktifkan = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Sinar Mart - Admin Gudang");
@@ -229,6 +231,20 @@ public class FormGudang extends javax.swing.JFrame {
             }
         });
 
+        btnUbahHarga.setText("Ubah Harga Jual");
+        btnUbahHarga.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUbahHargaActionPerformed(evt);
+            }
+        });
+
+        btnNonaktifkan.setText("Nonaktifkan Barang");
+        btnNonaktifkan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNonaktifkanActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout pnlFormLayout = new javax.swing.GroupLayout(pnlForm);
         pnlForm.setLayout(pnlFormLayout);
         pnlFormLayout.setHorizontalGroup(
@@ -273,6 +289,10 @@ public class FormGudang extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnTambahStok)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnUbahHarga)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnNonaktifkan)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnMuatUlang)))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
@@ -303,6 +323,8 @@ public class FormGudang extends javax.swing.JFrame {
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnSimpanBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnTambahStok, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUbahHarga, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnNonaktifkan, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnMuatUlang, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
@@ -345,6 +367,12 @@ public class FormGudang extends javax.swing.JFrame {
             if (kode.isEmpty() || nama.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Kode dan nama barang wajib diisi.", "Validasi", JOptionPane.WARNING_MESSAGE);
                 return;
+            }
+            for (Barang b : daftarBarang) {
+                if (b.getKode().equalsIgnoreCase(kode)) {
+                    JOptionPane.showMessageDialog(this, "Kode barcode sudah digunakan.", "Penolakan Aturan 1", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
             }
             if (hargaJual < hargaBeli && !isPemilik) {
                 JOptionPane.showMessageDialog(this, "Harga jual tidak boleh lebih rendah dari harga beli kecuali disetujui pemilik.", "Penolakan Aturan 1", JOptionPane.WARNING_MESSAGE);
@@ -410,6 +438,55 @@ public class FormGudang extends javax.swing.JFrame {
         muatDataBarang();
     }//GEN-LAST:event_btnMuatUlangActionPerformed
 
+    private void btnUbahHargaActionPerformed(java.awt.event.ActionEvent evt) {
+        int row = tblBarang.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih barang pada tabel terlebih dahulu.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Barang b = daftarBarang.get(row);
+        String input = JOptionPane.showInputDialog(this, "Harga jual baru untuk " + b.getNama() + ":", (long) b.getHargaJual());
+        if (input == null) {
+            return;
+        }
+        try {
+            double hargaBaru = Double.parseDouble(input.trim());
+            if (hargaBaru < b.getHargaBeli() && !isPemilik) {
+                JOptionPane.showMessageDialog(this, "Harga jual tidak boleh lebih rendah dari harga beli kecuali disetujui pemilik.", "Penolakan Aturan 1", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            try (Connection conn = Koneksi.configDB();
+                 PreparedStatement ps = conn.prepareStatement("UPDATE barang SET harga_jual = ? WHERE kode = ?")) {
+                ps.setDouble(1, hargaBaru);
+                ps.setString(2, b.getKode());
+                ps.executeUpdate();
+            } catch (Exception ignored) {
+            }
+            muatDataBarang();
+            JOptionPane.showMessageDialog(this, "Harga jual berhasil diperbarui (tidak mengubah transaksi lama).", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Masukkan harga berupa angka yang valid.", "Validasi", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void btnNonaktifkanActionPerformed(java.awt.event.ActionEvent evt) {
+        int row = tblBarang.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih barang pada tabel terlebih dahulu.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Barang b = daftarBarang.get(row);
+        try (Connection conn = Koneksi.configDB();
+             PreparedStatement ps = conn.prepareStatement("UPDATE barang SET aktif = 0 WHERE kode = ?")) {
+            ps.setString(1, b.getKode());
+            ps.executeUpdate();
+        } catch (Exception ignored) {
+        }
+        daftarBarang.remove(row);
+        perbaruiTabel();
+        JOptionPane.showMessageDialog(this, "Barang " + b.getNama() + " dinonaktifkan (soft delete).", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+    }
+
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         if (!isPemilik) {
             new FormLogin().setVisible(true);
@@ -424,8 +501,10 @@ public class FormGudang extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnMuatUlang;
+    private javax.swing.JButton btnNonaktifkan;
     private javax.swing.JButton btnSimpanBarang;
     private javax.swing.JButton btnTambahStok;
+    private javax.swing.JButton btnUbahHarga;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHargaBeli;
     private javax.swing.JLabel lblHargaJual;

@@ -197,6 +197,10 @@
                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
                           <Component id="btnTambahStok" min="-2" max="-2" attributes="0"/>
                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                          <Component id="btnUbahHarga" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                          <Component id="btnNonaktifkan" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace type="unrelated" max="-2" attributes="0"/>
                           <Component id="btnMuatUlang" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>
@@ -233,6 +237,8 @@
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="btnSimpanBarang" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
                       <Component id="btnTambahStok" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
+                      <Component id="btnUbahHarga" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
+                      <Component id="btnNonaktifkan" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
                       <Component id="btnMuatUlang" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace pref="16" max="32767" attributes="0"/>
@@ -322,6 +328,22 @@
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMuatUlangActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnUbahHarga">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Ubah Harga Jual"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUbahHargaActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnNonaktifkan">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Nonaktifkan Barang"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnNonaktifkanActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>
