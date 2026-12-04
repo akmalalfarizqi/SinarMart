@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/Pembayaran.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/view/FormGudang.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/Tunai.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/view/FormRetur.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/Shift.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/service/LayananServer.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/service/Koneksi.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/service/AntreanKirim.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/view/FormLogin.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/view/FormPemilik.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/view/FormKasir.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/test/sinarmart/SinarMartTest.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/Barang.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/DetailTransaksi.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/view/FormPenerimaan.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/SinarMart.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/Transaksi.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/util/Struk.java</file>
+            <file>file:/C:/Users/Akmal%20Alfarizqi/Documents/NetBeansProjects/SinarMart/src/sinarmart/model/NonTunai.java</file>
+        </group>
+    </open-files>
+</project-private>
