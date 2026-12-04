@@ -448,7 +448,7 @@ CREATE TABLE `pengguna` (
   `nama` varchar(100) NOT NULL,
   `username` varchar(50) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `peran` enum('pemilik','kasir','admin_gudang') NOT NULL,
+  `peran` enum('pemilik','kasir','admin_gudang','pemasok') NOT NULL,
   `aktif` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -457,9 +457,10 @@ CREATE TABLE `pengguna` (
 --
 
 INSERT INTO `pengguna` (`id`, `nama`, `username`, `password_hash`, `peran`, `aktif`) VALUES
-(1, 'Pemilik', 'pemilik', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'pemilik', 1),
-(2, 'Rina', 'rina', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'kasir', 1),
-(3, 'Admin Gudang', 'admin_gudang', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'admin_gudang', 1);
+(1, 'Pemilik', 'pemilik', 'bd555997ded18615970f2d0afb9cac13ff850e24102276420eb8211a5a139959', 'pemilik', 1),
+(2, 'Rina', 'rina', 'c0ea201a9b8ce0d4aca96814eda06ee144f9df415e5cd522a5f67865623fb9cf', 'kasir', 1),
+(3, 'Admin Gudang', 'admin_gudang', 'fdf5f62590df2419e5902a1e72e9c9afbe84e202115d8e15a4d1126066d4b467', 'admin_gudang', 1),
+(4, 'CV Tirta Makmur', 'pemasok', 'cf55699a3302f8b344b27ae4e7fb3c3cc3ed116e9d850da5ae3f5ac7c2527bf0', 'pemasok', 1);
 
 -- --------------------------------------------------------
 
@@ -693,7 +694,7 @@ ALTER TABLE `penerimaan`
 -- AUTO_INCREMENT untuk tabel `pengguna`
 --
 ALTER TABLE `pengguna`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT untuk tabel `retur`

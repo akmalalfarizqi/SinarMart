@@ -48,7 +48,7 @@ public class FormLogin extends javax.swing.JFrame {
 
         pnlUtama.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 20)); 
         lblJudul.setForeground(new java.awt.Color(30, 30, 30));
         lblJudul.setText("LOGIN SINAR MART");
 
@@ -58,14 +58,14 @@ public class FormLogin extends javax.swing.JFrame {
         lblUsername.setForeground(new java.awt.Color(50, 50, 50));
         lblUsername.setText("Username");
 
-        txtFieldUser.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtFieldUser.setFont(new java.awt.Font("Segoe UI", 0, 13)); 
 
         lblPassword.setForeground(new java.awt.Color(50, 50, 50));
         lblPassword.setText("Password");
 
-        txtFieldPass.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtFieldPass.setFont(new java.awt.Font("Segoe UI", 0, 13)); 
 
-        btnMasuk.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnMasuk.setFont(new java.awt.Font("Segoe UI", 1, 13)); 
         btnMasuk.setText("Masuk");
         btnMasuk.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -148,6 +148,7 @@ public class FormLogin extends javax.swing.JFrame {
                 }
             }
         } catch (Exception e) {
+            // 2. Cadangan login lokal jika database sedang offline
             if ("rina".equals(username) && "rina_123".equals(password)) {
                 nama = "Rina";
                 peran = "kasir";
@@ -157,6 +158,9 @@ public class FormLogin extends javax.swing.JFrame {
             } else if ("admin_gudang".equals(username) && "admin_gudang_123".equals(password)) {
                 nama = "Admin Gudang";
                 peran = "admin_gudang";
+            } else if ("pemasok".equals(username) && "pemasok_123".equals(password)) {
+                nama = "CV Tirta Makmur";
+                peran = "pemasok";
             }
         }
 
@@ -174,8 +178,8 @@ public class FormLogin extends javax.swing.JFrame {
             new FormGudang(nama, false).setVisible(true);
         } else if ("pemilik".equalsIgnoreCase(peran)) {
             new FormPemilik(nama).setVisible(true);
-        } else {
-            new FormKasir(nama).setVisible(true);
+        } else if ("pemasok".equalsIgnoreCase(peran)) {
+            new FormPemasok(nama).setVisible(true);
         }
         this.dispose();
     }//GEN-LAST:event_btnMasukActionPerformed

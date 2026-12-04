@@ -105,6 +105,8 @@ public class FormGudang extends javax.swing.JFrame {
         pnlHeader = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
         lblPeringatan = new javax.swing.JLabel();
+        btnDataPemasok = new javax.swing.JButton();
+        btnPenerimaan = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblBarang = new javax.swing.JTable();
@@ -142,6 +144,20 @@ public class FormGudang extends javax.swing.JFrame {
         lblPeringatan.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblPeringatan.setText("Peringatan Stok Menipis: -");
 
+        btnDataPemasok.setText("Data Pemasok");
+        btnDataPemasok.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDataPemasokActionPerformed(evt);
+            }
+        });
+
+        btnPenerimaan.setText("Penerimaan Barang");
+        btnPenerimaan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPenerimaanActionPerformed(evt);
+            }
+        });
+
         btnLogout.setText("Keluar");
         btnLogout.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -159,6 +175,10 @@ public class FormGudang extends javax.swing.JFrame {
                     .addComponent(lblJudul)
                     .addComponent(lblPeringatan))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnDataPemasok)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnPenerimaan)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnLogout)
                 .addGap(16, 16, 16))
         );
@@ -167,7 +187,10 @@ public class FormGudang extends javax.swing.JFrame {
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGap(12, 12, 12)
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnLogout)
+                    .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(btnDataPemasok)
+                        .addComponent(btnPenerimaan)
+                        .addComponent(btnLogout))
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblJudul)
                         .addGap(4, 4, 4)
@@ -494,14 +517,24 @@ public class FormGudang extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
+    private void btnDataPemasokActionPerformed(java.awt.event.ActionEvent evt) {
+        new FormPemasok().setVisible(true);
+    }
+
+    private void btnPenerimaanActionPerformed(java.awt.event.ActionEvent evt) {
+        new FormPenerimaan(isPemilik, isPemilik ? 1 : 3).setVisible(true);
+    }
+
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new FormGudang("Admin Gudang", false).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnDataPemasok;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnMuatUlang;
     private javax.swing.JButton btnNonaktifkan;
+    private javax.swing.JButton btnPenerimaan;
     private javax.swing.JButton btnSimpanBarang;
     private javax.swing.JButton btnTambahStok;
     private javax.swing.JButton btnUbahHarga;
