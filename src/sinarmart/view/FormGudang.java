@@ -104,6 +104,20 @@ public class FormGudang extends javax.swing.JFrame {
         }
     }
 
+    private boolean cekOtorisasiHarga(double hargaJual, double hargaBeli) {
+        if (hargaJual < hargaBeli) {
+            if (!isPemilik) {
+                JOptionPane.showMessageDialog(this, "Harga jual tidak boleh lebih rendah dari harga beli kecuali disetujui pemilik.", "Penolakan Aturan 1", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
+            int konfirmasi = JOptionPane.showConfirmDialog(this,
+                    "Harga jual (Rp" + Struk.formatAngka(hargaJual) + ") lebih rendah dari harga beli (Rp" + Struk.formatAngka(hargaBeli) + ").\nSetujui dengan otorisasi khusus Pemilik?",
+                    "Otorisasi Khusus Pemilik", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            return konfirmasi == JOptionPane.YES_OPTION;
+        }
+        return true;
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -144,10 +158,10 @@ public class FormGudang extends javax.swing.JFrame {
 
         pnlHeader.setBackground(new java.awt.Color(245, 245, 245));
 
-        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14)); 
         lblJudul.setText("KELOLA BARANG & STOK");
 
-        lblPeringatan.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblPeringatan.setFont(new java.awt.Font("Segoe UI", 1, 12)); 
         lblPeringatan.setText("Peringatan Stok Menipis: -");
 
         btnDataPemasok.setText("Data Pemasok");
@@ -238,7 +252,7 @@ public class FormGudang extends javax.swing.JFrame {
 
         lblStokMin.setText("Stok Minimum");
 
-        btnSimpanBarang.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnSimpanBarang.setFont(new java.awt.Font("Segoe UI", 1, 12)); 
         btnSimpanBarang.setText("Simpan Barang Baru");
         btnSimpanBarang.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -403,8 +417,7 @@ public class FormGudang extends javax.swing.JFrame {
                     return;
                 }
             }
-            if (hargaJual < hargaBeli && !isPemilik) {
-                JOptionPane.showMessageDialog(this, "Harga jual tidak boleh lebih rendah dari harga beli kecuali disetujui pemilik.", "Penolakan Aturan 1", JOptionPane.WARNING_MESSAGE);
+            if (!cekOtorisasiHarga(hargaJual, hargaBeli)) {
                 return;
             }
 
@@ -479,8 +492,7 @@ public class FormGudang extends javax.swing.JFrame {
         }
         try {
             double hargaBaru = Double.parseDouble(input.trim());
-            if (hargaBaru < b.getHargaBeli() && !isPemilik) {
-                JOptionPane.showMessageDialog(this, "Harga jual tidak boleh lebih rendah dari harga beli kecuali disetujui pemilik.", "Penolakan Aturan 1", JOptionPane.WARNING_MESSAGE);
+            if (!cekOtorisasiHarga(hargaBaru, b.getHargaBeli())) {
                 return;
             }
             try (Connection conn = Koneksi.configDB();
