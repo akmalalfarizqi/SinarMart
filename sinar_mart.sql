@@ -25,7 +25,7 @@ DELIMITER $$
 --
 -- Prosedur
 --
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_simpan_transaksi` (IN `p_kunci` VARCHAR(100), IN `p_shift_id` INT, IN `p_kode_barang` VARCHAR(20), IN `p_jumlah` INT, IN `p_nominal_bayar` DECIMAL(12,2), IN `p_waktu` DATETIME)   BEGIN
+CREATE PROCEDURE `sp_simpan_transaksi` (IN `p_kunci` VARCHAR(100), IN `p_shift_id` INT, IN `p_kode_barang` VARCHAR(20), IN `p_jumlah` INT, IN `p_nominal_bayar` DECIMAL(12,2), IN `p_waktu` DATETIME)   BEGIN
   DECLARE v_existing_id INT DEFAULT NULL;
   DECLARE v_shift_ok INT DEFAULT 0;
   DECLARE v_harga_jual DECIMAL(12,2);
@@ -131,7 +131,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_simpan_transaksi` (IN `p_kunci` 
   END IF;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_tutup_shift` (IN `p_shift_id` INT, IN `p_uang_fisik` DECIMAL(12,2), IN `p_waktu_tutup` DATETIME)   BEGIN
+CREATE PROCEDURE `sp_tutup_shift` (IN `p_shift_id` INT, IN `p_uang_fisik` DECIMAL(12,2), IN `p_waktu_tutup` DATETIME)   BEGIN
   DECLARE v_modal, v_tunai, v_seharusnya, v_selisih DECIMAL(12,2);
   DECLARE v_buka INT;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -157,7 +157,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_tutup_shift` (IN `p_shift_id` IN
          v_seharusnya AS uang_seharusnya, p_uang_fisik AS uang_fisik, v_selisih AS selisih;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_verifikasi_penerimaan` (IN `p_penerimaan_id` INT, IN `p_pengguna_id` INT, IN `p_setuju` TINYINT(1))   BEGIN
+CREATE PROCEDURE `sp_verifikasi_penerimaan` (IN `p_penerimaan_id` INT, IN `p_pengguna_id` INT, IN `p_setuju` TINYINT(1))   BEGIN
   DECLARE v_peran VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_status VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_kode VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -238,7 +238,7 @@ END$$
 --
 -- Fungsi
 --
-CREATE DEFINER=`root`@`localhost` FUNCTION `fn_hitung_diskon` (`p_subtotal` DECIMAL(12,2)) RETURNS DECIMAL(12,2) DETERMINISTIC BEGIN
+CREATE FUNCTION `fn_hitung_diskon` (`p_subtotal` DECIMAL(12,2)) RETURNS DECIMAL(12,2) DETERMINISTIC BEGIN
   IF p_subtotal > 100000 THEN
     RETURN ROUND(p_subtotal * 0.05, 2);
   END IF;
@@ -410,7 +410,8 @@ CREATE TABLE `pemasok` (
 --
 
 INSERT INTO `pemasok` (`id`, `nama`, `kontak`) VALUES
-(1, 'CV Tirta Makmur', '0812-0000-0001');
+(1, 'CV Tirta Makmur', '0812-0000-0001'),
+(2, 'PT Sumber Segar', '0813-1111-2222');
 
 -- --------------------------------------------------------
 
@@ -449,6 +450,7 @@ CREATE TABLE `pengguna` (
   `username` varchar(50) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `peran` enum('pemilik','kasir','admin_gudang','pemasok') NOT NULL,
+  `pemasok_id` int(11) DEFAULT NULL,
   `aktif` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -456,11 +458,37 @@ CREATE TABLE `pengguna` (
 -- Dumping data untuk tabel `pengguna`
 --
 
-INSERT INTO `pengguna` (`id`, `nama`, `username`, `password_hash`, `peran`, `aktif`) VALUES
-(1, 'Pemilik', 'pemilik', 'bd555997ded18615970f2d0afb9cac13ff850e24102276420eb8211a5a139959', 'pemilik', 1),
-(2, 'Rina', 'rina', 'c0ea201a9b8ce0d4aca96814eda06ee144f9df415e5cd522a5f67865623fb9cf', 'kasir', 1),
-(3, 'Admin Gudang', 'admin_gudang', 'fdf5f62590df2419e5902a1e72e9c9afbe84e202115d8e15a4d1126066d4b467', 'admin_gudang', 1),
-(4, 'CV Tirta Makmur', 'pemasok', 'cf55699a3302f8b344b27ae4e7fb3c3cc3ed116e9d850da5ae3f5ac7c2527bf0', 'pemasok', 1);
+INSERT INTO `pengguna` (`id`, `nama`, `username`, `password_hash`, `peran`, `pemasok_id`, `aktif`) VALUES
+(1, 'Pemilik Sinar Mart', 'owner', '43a0d17178a9d26c9e0fe9a74b0b45e38d32f27aed887a008a54bf6e033bf7b9', 'pemilik', NULL, 1),
+(2, 'Kasir 1', 'kasir1', 'f02b7c1e519e4fa436147f7e1399974f9510aa9c8e0cb8be29151eb540f9d214', 'kasir', NULL, 1),
+(3, 'Admin Gudang 1', 'gudang1', '1a62eac618f519df0f710271f67285afe8bab689f9c7d902157c50a9c90f4f9e', 'admin_gudang', NULL, 1),
+(4, 'CV Tirta Makmur', 'pemasok1', '67b9d068b7aef0248cbbf89fc7e3994a6a2c21bfe8e1fb1170b04d78cbceea21', 'pemasok', 1, 1),
+(5, 'PT Sumber Segar', 'pemasok2', '107658191ecef2bf2e16c1b20226b7ac74c7770d4490fd2906eaad7542c0b677', 'pemasok', 2, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `pesanan_restok`
+--
+
+CREATE TABLE `pesanan_restok` (
+  `id` int(11) NOT NULL,
+  `no_po` varchar(40) NOT NULL,
+  `pemasok_id` int(11) NOT NULL,
+  `kode_barang` varchar(20) NOT NULL,
+  `jumlah_pesanan` int(11) NOT NULL,
+  `tanggal` date NOT NULL,
+  `status` enum('menunggu_penerimaan','diterima','dibatalkan') NOT NULL DEFAULT 'menunggu_penerimaan',
+  `dibuat_oleh` int(11) NOT NULL,
+  `catatan` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `pesanan_restok`
+--
+
+INSERT INTO `pesanan_restok` (`id`, `no_po`, `pemasok_id`, `kode_barang`, `jumlah_pesanan`, `tanggal`, `status`, `dibuat_oleh`, `catatan`) VALUES
+(1, 'PO-20261205-001', 1, 'B004', 24, '2026-12-05', 'menunggu_penerimaan', 3, 'Pengisian stok air mineral menipis');
 
 -- --------------------------------------------------------
 
@@ -628,7 +656,18 @@ ALTER TABLE `penerimaan`
 --
 ALTER TABLE `pengguna`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`);
+  ADD UNIQUE KEY `username` (`username`),
+  ADD KEY `fk_pengguna_pemasok` (`pemasok_id`);
+
+--
+-- Indeks untuk tabel `pesanan_restok`
+--
+ALTER TABLE `pesanan_restok`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `no_po` (`no_po`),
+  ADD KEY `fk_po_pemasok` (`pemasok_id`),
+  ADD KEY `fk_po_barang` (`kode_barang`),
+  ADD KEY `fk_po_user` (`dibuat_oleh`);
 
 --
 -- Indeks untuk tabel `retur`
@@ -688,13 +727,19 @@ ALTER TABLE `pemasok`
 -- AUTO_INCREMENT untuk tabel `penerimaan`
 --
 ALTER TABLE `penerimaan`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT untuk tabel `pengguna`
 --
 ALTER TABLE `pengguna`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT untuk tabel `pesanan_restok`
+--
+ALTER TABLE `pesanan_restok`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT untuk tabel `retur`
@@ -745,6 +790,20 @@ ALTER TABLE `penerimaan`
   ADD CONSTRAINT `fk_penerimaan_dibuat` FOREIGN KEY (`dibuat_oleh`) REFERENCES `pengguna` (`id`),
   ADD CONSTRAINT `fk_penerimaan_pemasok` FOREIGN KEY (`pemasok_id`) REFERENCES `pemasok` (`id`),
   ADD CONSTRAINT `fk_penerimaan_verifikasi` FOREIGN KEY (`diverifikasi_oleh`) REFERENCES `pengguna` (`id`);
+
+--
+-- Ketidakleluasaan untuk tabel `pengguna`
+--
+ALTER TABLE `pengguna`
+  ADD CONSTRAINT `fk_pengguna_pemasok` FOREIGN KEY (`pemasok_id`) REFERENCES `pemasok` (`id`);
+
+--
+-- Ketidakleluasaan untuk tabel `pesanan_restok`
+--
+ALTER TABLE `pesanan_restok`
+  ADD CONSTRAINT `fk_po_barang` FOREIGN KEY (`kode_barang`) REFERENCES `barang` (`kode`),
+  ADD CONSTRAINT `fk_po_pemasok` FOREIGN KEY (`pemasok_id`) REFERENCES `pemasok` (`id`),
+  ADD CONSTRAINT `fk_po_user` FOREIGN KEY (`dibuat_oleh`) REFERENCES `pengguna` (`id`);
 
 --
 -- Ketidakleluasaan untuk tabel `retur`

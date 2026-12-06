@@ -37,10 +37,11 @@ Setiap halaman antarmuka dibuat menggunakan **JFrame Form** NetBeans (`.java` be
 ---
 
 ## 3. DATABASE (`sinar_mart.sql`)
-Struktur database lengkap tersedia di berkas [`sinar_mart.sql`](sinar_mart.sql) untuk diimpor ke MySQL / MariaDB (nama database: `sinar_mart`):
-- **`pengguna`**: Akun login multi-role (`pemilik`, `kasir`, `admin_gudang`, `pemasok`) dengan `password_hash` SHA-256.
+Struktur database lengkap tersedia di berkas [sinar\_mart.sql](https://www.google.com/search?q=sinar_mart.sql) untuk diimpor ke MySQL / MariaDB (nama database: `sinar_mart`):
+- **`pengguna`**: Akun login multi-role (`pemilik`, `kasir`, `admin_gudang`, `pemasok`) dengan `password_hash` SHA-256 serta relasi opsional `pemasok_id` ke tabel `pemasok`.
 - **`barang`**: Data produk dengan kode unik, harga beli, harga jual, stok, stok minimum, status aktif, dan trigger audit perubahan harga (`tg_barang_au`).
-- **`pemasok`**: Data master pemasok Toko Sinar Mart.
+- **`pemasok`**: Data master pemasok Toko Sinar Mart (`CV Tirta Makmur` dan `PT Sumber Segar`).
+- **`pesanan_restok`**: Pencatatan pesanan pembelian (*Purchase Order*) ke pemasok dengan nomor PO otomatis.
 - **`penerimaan` & `detail_penerimaan`**: Pencatatan faktur barang masuk, jumlah baik/rusak, pembayaran `tunai`/`utang` + jatuh tempo, serta prosedur verifikasi pemilik (`sp_verifikasi_penerimaan`).
 - **`shift`**: Data shift kasir (modal awal, uang fisik, selisih, status terkunci, dan `sp_tutup_shift`).
 - **`transaksi` & `detail_transaksi`**: Transaksi penjualan dengan `kunci_idempoten`, fungsi diskon (`fn_hitung_diskon`), prosedur `sp_simpan_transaksi`, trigger cek/kurangi stok (`tg_detail_transaksi_bi`, `tg_detail_transaksi_ai`), dan trigger proteksi transaksi lunas (`tg_transaksi_bd`, `tg_transaksi_bu`).
@@ -53,10 +54,11 @@ Struktur database lengkap tersedia di berkas [`sinar_mart.sql`](sinar_mart.sql) 
 
 | Username | Password | Nama Lengkap | Peran (*Role*) | Hak Akses |
 | :--- | :--- | :--- | :--- | :--- |
-| `rina` | `rina_123` | Rina | `kasir` | Buka Shift, Transaksi POS, Cetak Struk, Antrean Offline, Tutup Shift |
-| `admin_gudang` | `admin_gudang_123` | Admin Gudang | `admin_gudang` | Kelola Data Barang (cek duplikat kode), Tambah Stok, Data Pemasok, Catat Penerimaan Barang |
-| `pemilik` | `pemilik_123` | Pemilik | `pemilik` | Semua Menu, Laporan Penjualan & Laba Kotor per Barang, Ubah Harga/Nonaktif Barang, Verifikasi Penerimaan & Retur |
-| `pemasok` | `pemasok_123` | CV Tirta Makmur | `pemasok` | Portal Pemasok (`FormPemasok`) |
+| `kasir1` | `kasir123` | Kasir 1 | `kasir` | Buka Shift, Transaksi POS, Cetak Struk, Antrean Offline, Tutup Shift |
+| `gudang1` | `gudang123` | Admin Gudang 1 | `admin_gudang` | Kelola Data Barang (cek duplikat kode), Tambah Stok, Data Pemasok, Catat Penerimaan Barang |
+| `owner` | `owner123` | Pemilik Sinar Mart | `pemilik` | Semua Menu, Laporan Penjualan & Laba Kotor per Barang, Ubah Harga/Nonaktif Barang, Verifikasi Penerimaan & Retur |
+| `pemasok1` | `pemasok123` | CV Tirta Makmur | `pemasok` | Portal Pemasok (`FormPemasok`) |
+| `pemasok2` | `pemasok223` | PT Sumber Segar | `pemasok` | Portal Pemasok (`FormPemasok`) |
 
 ---
 
