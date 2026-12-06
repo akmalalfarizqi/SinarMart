@@ -71,13 +71,18 @@ public class FormGudang extends javax.swing.JFrame {
         int jumlahMenipis = 0;
 
         for (Barang b : daftarBarang) {
-            String statusStok = b.stokMenipis() ? "MENIPIS" : "Aman";
-            if (b.stokMenipis()) {
+            String statusStok;
+            if (!b.isAktif()) {
+                statusStok = "Nonaktif";
+            } else if (b.stokMenipis()) {
+                statusStok = "MENIPIS";
                 jumlahMenipis++;
                 if (menipis.length() > 0) {
                     menipis.append(", ");
                 }
                 menipis.append(b.getNama()).append(" (").append(b.getStok()).append("/").append(b.getStokMinimum()).append(")");
+            } else {
+                statusStok = "Aman";
             }
             model.addRow(new Object[]{
                 b.getKode(),
@@ -417,7 +422,6 @@ public class FormGudang extends javax.swing.JFrame {
                 ps.setInt(8, stokMin);
                 ps.executeUpdate();
             } catch (Exception ignored) {
-                // Tetap simpan ke daftar lokal jika database offline
             }
 
             daftarBarang.add(baru);
@@ -500,15 +504,17 @@ public class FormGudang extends javax.swing.JFrame {
             return;
         }
         Barang b = daftarBarang.get(row);
+        int statusBaru = b.isAktif() ? 0 : 1;
         try (Connection conn = Koneksi.configDB();
-             PreparedStatement ps = conn.prepareStatement("UPDATE barang SET aktif = 0 WHERE kode = ?")) {
-            ps.setString(1, b.getKode());
+             PreparedStatement ps = conn.prepareStatement("UPDATE barang SET aktif = ? WHERE kode = ?")) {
+            ps.setInt(1, statusBaru);
+            ps.setString(2, b.getKode());
             ps.executeUpdate();
         } catch (Exception ignored) {
         }
-        daftarBarang.remove(row);
-        perbaruiTabel();
-        JOptionPane.showMessageDialog(this, "Barang " + b.getNama() + " dinonaktifkan (soft delete).", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+        muatDataBarang();
+        String ket = statusBaru == 0 ? "dinonaktifkan (soft delete)." : "diaktifkan kembali.";
+        JOptionPane.showMessageDialog(this, "Barang " + b.getNama() + " " + ket, "Sukses", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
