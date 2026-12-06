@@ -26,6 +26,7 @@ public class FormGudang extends javax.swing.JFrame {
         this.isPemilik = isPemilik;
         initComponents();
         setLocationRelativeTo(null);
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         lblJudul.setText("KELOLA BARANG & STOK - " + namaPengguna.toUpperCase());
         if (isPemilik) {
             setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);

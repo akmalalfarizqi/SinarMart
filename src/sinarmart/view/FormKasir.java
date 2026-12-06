@@ -42,6 +42,7 @@ public class FormKasir extends javax.swing.JFrame {
         this.namaKasir = namaKasir;
         initComponents();
         setLocationRelativeTo(null);
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         lblKasir.setText("Kasir: " + namaKasir);
         muatDataBarang();
         tampilkanBarangKeCombo("");

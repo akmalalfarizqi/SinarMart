@@ -24,6 +24,7 @@ public class FormRetur extends javax.swing.JFrame {
         this.idPengguna = idPengguna;
         initComponents();
         setLocationRelativeTo(null);
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         btnSetujui.setEnabled(isPemilik);
         muatDataRetur();

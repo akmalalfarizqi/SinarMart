@@ -19,6 +19,7 @@ public class FormPemasok extends javax.swing.JFrame {
     public FormPemasok(String namaPemasok) {
         initComponents();
         setLocationRelativeTo(null);
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         lblJudul.setText("DATA PEMASOK - " + namaPemasok.toUpperCase());
         muatDataPemasok();
     }

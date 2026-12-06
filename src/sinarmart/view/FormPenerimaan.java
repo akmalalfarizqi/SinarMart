@@ -24,6 +24,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
         this.idPengguna = idPengguna;
         initComponents();
         setLocationRelativeTo(null);
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         btnVerifikasi.setEnabled(isPemilik);
         txtJatuhTempo.setText(LocalDate.now().plusDays(14).toString());

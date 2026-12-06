@@ -44,7 +44,6 @@ public class FormLogin extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Sinar Mart - Login");
-        setResizable(false);
 
         pnlUtama.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -78,7 +77,7 @@ public class FormLogin extends javax.swing.JFrame {
         pnlUtamaLayout.setHorizontalGroup(
             pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlUtamaLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
+                .addContainerGap(40, Short.MAX_VALUE)
                 .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblJudul)
                     .addComponent(lblSubjudul)
@@ -92,7 +91,7 @@ public class FormLogin extends javax.swing.JFrame {
         pnlUtamaLayout.setVerticalGroup(
             pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlUtamaLayout.createSequentialGroup()
-                .addGap(36, 36, 36)
+                .addContainerGap(36, Short.MAX_VALUE)
                 .addComponent(lblJudul)
                 .addGap(4, 4, 4)
                 .addComponent(lblSubjudul)
@@ -148,7 +147,6 @@ public class FormLogin extends javax.swing.JFrame {
                 }
             }
         } catch (Exception e) {
-            // 2. Cadangan login lokal jika database sedang offline
             if ("rina".equals(username) && "rina_123".equals(password)) {
                 nama = "Rina";
                 peran = "kasir";

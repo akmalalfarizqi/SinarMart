@@ -19,6 +19,7 @@ public class FormPemilik extends javax.swing.JFrame {
         this.namaPemilik = namaPemilik;
         initComponents();
         setLocationRelativeTo(null);
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         lblJudul.setText("LAPORAN PEMILIK - " + namaPemilik.toUpperCase());
         muatLaporan();
     }
