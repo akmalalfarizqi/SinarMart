@@ -28,7 +28,23 @@ public class FormPenerimaan extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         btnVerifikasi.setEnabled(isPemilik);
         txtJatuhTempo.setText(LocalDate.now().plusDays(14).toString());
+        muatPemasok();
         muatDataPenerimaan();
+    }
+
+    private void muatPemasok() {
+        cbPemasok.removeAllItems();
+        String sql = "SELECT id, nama FROM pemasok ORDER BY id ASC";
+        try (Connection conn = Koneksi.configDB();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                cbPemasok.addItem(rs.getInt("id") + " - " + rs.getString("nama"));
+            }
+        } catch (Exception e) {
+            cbPemasok.addItem("1 - CV Tirta Makmur");
+            cbPemasok.addItem("2 - PT Sumber Segar");
+        }
     }
 
     private void muatDataPenerimaan() {
@@ -65,8 +81,12 @@ public class FormPenerimaan extends javax.swing.JFrame {
 
         pnlForm = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
+        btnRefresh = new javax.swing.JButton();
+        btnTutup = new javax.swing.JButton();
         lblFaktur = new javax.swing.JLabel();
         txtNoFaktur = new javax.swing.JTextField();
+        lblPemasok = new javax.swing.JLabel();
+        cbPemasok = new javax.swing.JComboBox<>();
         lblKodeBarang = new javax.swing.JLabel();
         txtKodeBarang = new javax.swing.JTextField();
         lblJmlFaktur = new javax.swing.JLabel();
@@ -92,9 +112,25 @@ public class FormPenerimaan extends javax.swing.JFrame {
         lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14)); 
         lblJudul.setText("PENGADAAN & PENERIMAAN BARANG MASUK");
 
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+
+        btnTutup.setText("Tutup");
+        btnTutup.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTutupActionPerformed(evt);
+            }
+        });
+
         lblFaktur.setText("No Faktur / PO");
 
         txtNoFaktur.setText("FKT-20261206-001");
+
+        lblPemasok.setText("Pemasok");
 
         lblKodeBarang.setText("Kode Barang");
 
@@ -141,11 +177,20 @@ public class FormPenerimaan extends javax.swing.JFrame {
             .addGroup(pnlFormLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblJudul)
+                    .addGroup(pnlFormLayout.createSequentialGroup()
+                        .addComponent(lblJudul)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnRefresh)
+                        .addGap(8, 8, 8)
+                        .addComponent(btnTutup))
                     .addGroup(pnlFormLayout.createSequentialGroup()
                         .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblFaktur)
                             .addComponent(txtNoFaktur, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblPemasok)
+                            .addComponent(cbPemasok, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblKodeBarang)
@@ -174,16 +219,20 @@ public class FormPenerimaan extends javax.swing.JFrame {
                         .addComponent(btnSimpan)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnVerifikasi)))
-                .addContainerGap(16, Short.MAX_VALUE))
+                .addGap(16, 16, 16))
         );
         pnlFormLayout.setVerticalGroup(
             pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlFormLayout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(lblJudul)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblJudul)
+                    .addComponent(btnRefresh)
+                    .addComponent(btnTutup))
                 .addGap(12, 12, 12)
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblFaktur)
+                    .addComponent(lblPemasok)
                     .addComponent(lblKodeBarang)
                     .addComponent(lblJmlFaktur)
                     .addComponent(lblJmlBaik)
@@ -193,6 +242,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtNoFaktur, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cbPemasok, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtKodeBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtJmlFaktur, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtJmlBaik, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -244,16 +294,32 @@ public class FormPenerimaan extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        muatPemasok();
+        muatDataPenerimaan();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnTutupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTutupActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnTutupActionPerformed
+
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        if (cbPemasok.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Pilih pemasok terlebih dahulu.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int pemasokId = Integer.parseInt(cbPemasok.getSelectedItem().toString().split(" - ")[0].trim());
+
         try (Connection conn = Koneksi.configDB()) {
             conn.setAutoCommit(false);
-            String sqlP = "INSERT INTO penerimaan (no_faktur, pemasok_id, tanggal, status_verifikasi, status_bayar, jatuh_tempo, dibuat_oleh) VALUES (?, 1, CURDATE(), 'menunggu', ?, ?, ?)";
+            String sqlP = "INSERT INTO penerimaan (no_faktur, pemasok_id, tanggal, status_verifikasi, status_bayar, jatuh_tempo, dibuat_oleh) VALUES (?, ?, CURDATE(), 'menunggu', ?, ?, ?)";
             int pid = 0;
             try (PreparedStatement ps = conn.prepareStatement(sqlP, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, txtNoFaktur.getText().trim());
-                ps.setString(2, cmbStatusBayar.getSelectedItem().toString());
-                ps.setString(3, "utang".equals(cmbStatusBayar.getSelectedItem().toString()) ? txtJatuhTempo.getText().trim() : null);
-                ps.setInt(4, idPengguna);
+                ps.setInt(2, pemasokId);
+                ps.setString(3, cmbStatusBayar.getSelectedItem().toString());
+                ps.setString(4, "utang".equals(cmbStatusBayar.getSelectedItem().toString()) ? txtJatuhTempo.getText().trim() : null);
+                ps.setInt(5, idPengguna);
                 ps.executeUpdate();
                 try (ResultSet keys = ps.getGeneratedKeys()) {
                     if (keys.next()) {
@@ -303,8 +369,11 @@ public class FormPenerimaan extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnSimpan;
+    private javax.swing.JButton btnTutup;
     private javax.swing.JButton btnVerifikasi;
+    private javax.swing.JComboBox<String> cbPemasok;
     private javax.swing.JComboBox<String> cmbStatusBayar;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblBayar;
@@ -314,6 +383,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
     private javax.swing.JLabel lblJmlRusak;
     private javax.swing.JLabel lblJudul;
     private javax.swing.JLabel lblKodeBarang;
+    private javax.swing.JLabel lblPemasok;
     private javax.swing.JLabel lblTempo;
     private javax.swing.JPanel pnlForm;
     private javax.swing.JTable tblPenerimaan;
