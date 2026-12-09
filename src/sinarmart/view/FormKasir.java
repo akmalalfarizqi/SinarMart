@@ -33,6 +33,8 @@ public class FormKasir extends javax.swing.JFrame {
     private Transaksi transaksiTerakhirLunas = null;
     private int urutanTrx = 1;
     private double totalTunaiShift = 0;
+    private double totalQrisShift = 0;
+    private double totalTransferShift = 0;
 
     public FormKasir() {
         this("Rina");
@@ -47,6 +49,7 @@ public class FormKasir extends javax.swing.JFrame {
         muatDataBarang();
         tampilkanBarangKeCombo("");
         perbaruiTampilanStatus();
+        perbaruiRingkasanShift();
     }
 
     private void muatDataBarang() {
@@ -140,6 +143,35 @@ public class FormKasir extends javax.swing.JFrame {
         lblStatusKoneksi.setText(server.isOnline() ? "Koneksi: ONLINE" : "Koneksi: OFFLINE");
     }
 
+    private void perbaruiRingkasanShift() {
+        if (shiftAktif == null) {
+            txtInfoShift.setText(
+                    "Status Shift                   : BELUM DIBUKA\n"
+                    + "Kasir                          : " + namaKasir + "\n"
+                    + "--------------------------------------------------\n"
+                    + "Modal Awal                     : Rp0\n"
+                    + "Penjualan Tunai                : Rp0\n"
+                    + "Penjualan QRIS                 : Rp0\n"
+                    + "Penjualan Transfer             : Rp0\n"
+                    + "Uang Seharusnya (Modal + Tunai): Rp0"
+            );
+            return;
+        }
+        double seharusnya = shiftAktif.getModalAwal() + totalTunaiShift;
+        if (!shiftAktif.isTerkunci()) {
+            txtInfoShift.setText(
+                    "Status Shift                   : TERBUKA\n"
+                    + "Kasir                          : " + namaKasir + "\n"
+                    + "--------------------------------------------------\n"
+                    + "Modal Awal                     : Rp" + Struk.formatAngka(shiftAktif.getModalAwal()) + "\n"
+                    + "Penjualan Tunai                : Rp" + Struk.formatAngka(totalTunaiShift) + "\n"
+                    + "Penjualan QRIS                 : Rp" + Struk.formatAngka(totalQrisShift) + "\n"
+                    + "Penjualan Transfer             : Rp" + Struk.formatAngka(totalTransferShift) + "\n"
+                    + "Uang Seharusnya (Modal + Tunai): Rp" + Struk.formatAngka(seharusnya)
+            );
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -149,6 +181,7 @@ public class FormKasir extends javax.swing.JFrame {
         lblStatusShift = new javax.swing.JLabel();
         lblStatusKoneksi = new javax.swing.JLabel();
         btnToggleKoneksi = new javax.swing.JButton();
+        btnRetur = new javax.swing.JButton();
         btnKeluar = new javax.swing.JButton();
         chkResponsHilang = new javax.swing.JCheckBox();
         tabUtama = new javax.swing.JTabbedPane();
@@ -213,6 +246,14 @@ public class FormKasir extends javax.swing.JFrame {
             }
         });
 
+        btnRetur.setFont(new java.awt.Font("Segoe UI", 0, 12)); 
+        btnRetur.setText("Retur");
+        btnRetur.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReturActionPerformed(evt);
+            }
+        });
+
         btnKeluar.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         btnKeluar.setText("Keluar");
         btnKeluar.addActionListener(new java.awt.event.ActionListener() {
@@ -245,6 +286,8 @@ public class FormKasir extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(btnToggleKoneksi)
                 .addGap(8, 8, 8)
+                .addComponent(btnRetur)
+                .addGap(8, 8, 8)
                 .addComponent(btnKeluar)
                 .addGap(16, 16, 16))
         );
@@ -257,6 +300,7 @@ public class FormKasir extends javax.swing.JFrame {
                     .addComponent(lblStatusShift)
                     .addComponent(lblStatusKoneksi)
                     .addComponent(btnToggleKoneksi)
+                    .addComponent(btnRetur)
                     .addComponent(btnKeluar)
                     .addComponent(chkResponsHilang))
                 .addGap(12, 12, 12))
@@ -473,6 +517,7 @@ public class FormKasir extends javax.swing.JFrame {
 
         txtInfoShift.setEditable(false);
         txtInfoShift.setColumns(20);
+        txtInfoShift.setFont(new java.awt.Font("Monospaced", 0, 12)); 
         txtInfoShift.setRows(5);
         jScrollPane3.setViewportView(txtInfoShift);
 
@@ -610,9 +655,11 @@ public class FormKasir extends javax.swing.JFrame {
             double modal = Double.parseDouble(txtModalAwal.getText().trim());
             shiftAktif = new Shift(1, 2, namaKasir, modal);
             totalTunaiShift = 0;
+            totalQrisShift = 0;
+            totalTransferShift = 0;
             mulaiTransaksiBaru();
             perbaruiTampilanStatus();
-            txtInfoShift.setText("Shift dibuka oleh " + namaKasir + "\nModal awal: Rp" + Struk.formatAngka(modal) + "\nStatus: TERBUKA");
+            perbaruiRingkasanShift();
             JOptionPane.showMessageDialog(this, "Shift berhasil dibuka.", "Informasi", JOptionPane.INFORMATION_MESSAGE);
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Masukkan modal awal berupa angka yang valid.", "Validasi", JOptionPane.WARNING_MESSAGE);
@@ -631,13 +678,16 @@ public class FormKasir extends javax.swing.JFrame {
             shiftAktif.tutupShift(uangFisik, totalTunaiShift);
             double seharusnya = shiftAktif.getModalAwal() + totalTunaiShift;
             txtInfoShift.setText(
-                    "Shift Ditutup dan Terkunci\n"
-                    + "Kasir            : " + namaKasir + "\n"
-                    + "Modal Awal       : Rp" + Struk.formatAngka(shiftAktif.getModalAwal()) + "\n"
-                    + "Penjualan Tunai  : Rp" + Struk.formatAngka(totalTunaiShift) + "\n"
-                    + "Uang Seharusnya  : Rp" + Struk.formatAngka(seharusnya) + "\n"
-                    + "Uang Fisik Laci  : Rp" + Struk.formatAngka(uangFisik) + "\n"
-                    + "Selisih          : Rp" + Struk.formatAngka(shiftAktif.getSelisih())
+                    "Status Shift                   : DITUTUP & TERKUNCI\n"
+                    + "Kasir                          : " + namaKasir + "\n"
+                    + "--------------------------------------------------\n"
+                    + "Modal Awal                     : Rp" + Struk.formatAngka(shiftAktif.getModalAwal()) + "\n"
+                    + "Penjualan Tunai                : Rp" + Struk.formatAngka(totalTunaiShift) + "\n"
+                    + "Penjualan QRIS                 : Rp" + Struk.formatAngka(totalQrisShift) + "\n"
+                    + "Penjualan Transfer             : Rp" + Struk.formatAngka(totalTransferShift) + "\n"
+                    + "Uang Seharusnya (Modal + Tunai): Rp" + Struk.formatAngka(seharusnya) + "\n"
+                    + "Uang Fisik Laci                : Rp" + Struk.formatAngka(uangFisik) + "\n"
+                    + "Selisih                        : Rp" + Struk.formatAngka(shiftAktif.getSelisih())
             );
             perbaruiTampilanStatus();
             JOptionPane.showMessageDialog(this, "Shift berhasil ditutup dan dikunci.", "Informasi", JOptionPane.INFORMATION_MESSAGE);
@@ -720,7 +770,12 @@ public class FormKasir extends javax.swing.JFrame {
             transaksiAktif.lunasi(pembayaran);
             if ("tunai".equalsIgnoreCase(metode)) {
                 totalTunaiShift += transaksiAktif.getTotal();
+            } else if ("qris".equalsIgnoreCase(metode)) {
+                totalQrisShift += transaksiAktif.getTotal();
+            } else if ("transfer".equalsIgnoreCase(metode)) {
+                totalTransferShift += transaksiAktif.getTotal();
             }
+            perbaruiRingkasanShift();
 
             lblKembalian.setText("Kembalian: Rp" + Struk.formatAngka(transaksiAktif.getKembalian()));
             txtAreaStruk.setText(Struk.formatStruk(transaksiAktif, namaKasir));
@@ -786,6 +841,10 @@ public class FormKasir extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnUjiUbahLunasActionPerformed
 
+    private void btnReturActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturActionPerformed
+        new FormRetur(false, 2).setVisible(true);
+    }//GEN-LAST:event_btnReturActionPerformed
+
     private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {                                          
         if (getDefaultCloseOperation() == javax.swing.WindowConstants.EXIT_ON_CLOSE) {
             new FormLogin().setVisible(true);
@@ -804,6 +863,7 @@ public class FormKasir extends javax.swing.JFrame {
     private javax.swing.JButton btnHapusItem;
     private javax.swing.JButton btnKeluar;
     private javax.swing.JButton btnKirimUlang;
+    private javax.swing.JButton btnRetur;
     private javax.swing.JButton btnTambah;
     private javax.swing.JButton btnToggleKoneksi;
     private javax.swing.JButton btnTutupShift;

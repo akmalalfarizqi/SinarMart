@@ -81,7 +81,7 @@ public class FormPemilik extends javax.swing.JFrame {
                 }
             }
 
-            String sqlMenipis = "SELECT kode, nama, stok, stok_minimum FROM barang WHERE aktif = 1 AND stok < stok_minimum";
+            String sqlMenipis = "SELECT kode, nama, stok, stok_minimum FROM barang WHERE aktif = 1 AND stok <= stok_minimum";
             try (PreparedStatement ps = conn.prepareStatement(sqlMenipis);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
