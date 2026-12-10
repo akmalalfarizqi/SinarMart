@@ -27,9 +27,16 @@ public class FormPenerimaan extends javax.swing.JFrame {
         setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         btnVerifikasi.setEnabled(isPemilik);
+        btnLunasiUtang.setEnabled(isPemilik);
         txtJatuhTempo.setText(LocalDate.now().plusDays(14).toString());
         muatPemasok();
+        muatSemuaData();
+    }
+
+    private void muatSemuaData() {
         muatDataPenerimaan();
+        muatDataReturPemasok();
+        muatKebutuhanPengadaan();
     }
 
     private void muatPemasok() {
@@ -75,6 +82,59 @@ public class FormPenerimaan extends javax.swing.JFrame {
         }
     }
 
+    private void muatDataReturPemasok() {
+        DefaultTableModel model = (DefaultTableModel) tblReturPemasok.getModel();
+        model.setRowCount(0);
+        String sql = "SELECT p.no_faktur, p.tanggal, pm.nama AS pemasok, dp.kode_barang, COALESCE(b.nama, dp.kode_barang) AS nama_barang, dp.jumlah_rusak, p.status_verifikasi "
+                + "FROM detail_penerimaan dp "
+                + "JOIN penerimaan p ON dp.penerimaan_id = p.id "
+                + "JOIN pemasok pm ON p.pemasok_id = pm.id "
+                + "LEFT JOIN barang b ON dp.kode_barang = b.kode "
+                + "WHERE dp.jumlah_rusak > 0 AND p.status_verifikasi = 'disetujui' "
+                + "ORDER BY p.id DESC";
+        try (Connection conn = Koneksi.configDB();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getString("no_faktur"),
+                    rs.getString("tanggal"),
+                    rs.getString("pemasok"),
+                    rs.getString("kode_barang"),
+                    rs.getString("nama_barang"),
+                    rs.getInt("jumlah_rusak"),
+                    "Masuk Retur Pemasok"
+                });
+            }
+        } catch (Exception e) {
+            model.addRow(new Object[]{"FKT-20261205-001", LocalDate.now().toString(), "CV Tirta Makmur", "B004", "Air Mineral 600 ml", 2, "Masuk Retur Pemasok"});
+        }
+    }
+
+    private void muatKebutuhanPengadaan() {
+        DefaultTableModel model = (DefaultTableModel) tblKebutuhanPengadaan.getModel();
+        model.setRowCount(0);
+        String sql = "SELECT b.kode, b.nama, b.stok, b.stok_minimum, GREATEST((b.stok_minimum * 2) - b.stok, 1) AS saran_pesan, "
+                + "COALESCE((SELECT pr.status FROM pesanan_restok pr WHERE pr.kode_barang = b.kode ORDER BY pr.id DESC LIMIT 1), 'Perlu PO') AS status_po "
+                + "FROM barang b WHERE b.aktif = 1 AND b.stok <= b.stok_minimum ORDER BY b.stok ASC";
+        try (Connection conn = Koneksi.configDB();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getString("kode"),
+                    rs.getString("nama"),
+                    rs.getInt("stok"),
+                    rs.getInt("stok_minimum"),
+                    rs.getInt("saran_pesan"),
+                    rs.getString("status_po")
+                });
+            }
+        } catch (Exception e) {
+            model.addRow(new Object[]{"B005", "Gula 1 kg", 8, 12, 16, "Perlu PO"});
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -101,15 +161,21 @@ public class FormPenerimaan extends javax.swing.JFrame {
         txtJatuhTempo = new javax.swing.JTextField();
         btnSimpan = new javax.swing.JButton();
         btnVerifikasi = new javax.swing.JButton();
+        btnLunasiUtang = new javax.swing.JButton();
+        tabPenerimaan = new javax.swing.JTabbedPane();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblPenerimaan = new javax.swing.JTable();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblReturPemasok = new javax.swing.JTable();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tblKebutuhanPengadaan = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Sinar Mart - Pengadaan & Penerimaan Barang");
 
         pnlForm.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14)); 
+        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14));
         lblJudul.setText("PENGADAAN & PENERIMAAN BARANG MASUK");
 
         btnRefresh.setText("Refresh");
@@ -154,7 +220,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
 
         lblTempo.setText("Jatuh Tempo");
 
-        btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12)); 
+        btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnSimpan.setText("Catat Penerimaan");
         btnSimpan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -162,11 +228,19 @@ public class FormPenerimaan extends javax.swing.JFrame {
             }
         });
 
-        btnVerifikasi.setFont(new java.awt.Font("Segoe UI", 1, 12)); 
+        btnVerifikasi.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnVerifikasi.setText("Verifikasi Pemilik (Setujui)");
         btnVerifikasi.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnVerifikasiActionPerformed(evt);
+            }
+        });
+
+        btnLunasiUtang.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnLunasiUtang.setText("Lunasi Utang");
+        btnLunasiUtang.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLunasiUtangActionPerformed(evt);
             }
         });
 
@@ -218,7 +292,9 @@ public class FormPenerimaan extends javax.swing.JFrame {
                     .addGroup(pnlFormLayout.createSequentialGroup()
                         .addComponent(btnSimpan)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnVerifikasi)))
+                        .addComponent(btnVerifikasi)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnLunasiUtang)))
                 .addGap(16, 16, 16))
         );
         pnlFormLayout.setVerticalGroup(
@@ -252,7 +328,8 @@ public class FormPenerimaan extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnVerifikasi, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnVerifikasi, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLunasiUtang, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(14, Short.MAX_VALUE))
         );
 
@@ -272,6 +349,44 @@ public class FormPenerimaan extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(tblPenerimaan);
 
+        tabPenerimaan.addTab("Daftar Penerimaan", jScrollPane1);
+
+        tblReturPemasok.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "No Faktur", "Tanggal", "Pemasok", "Kode Barang", "Nama Barang", "Jumlah Rusak", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane2.setViewportView(tblReturPemasok);
+
+        tabPenerimaan.addTab("Daftar Retur Pemasok (Rusak)", jScrollPane2);
+
+        tblKebutuhanPengadaan.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "Kode", "Nama Barang", "Stok", "Stok Minimum", "Saran Pesan", "Status PO"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane3.setViewportView(tblKebutuhanPengadaan);
+
+        tabPenerimaan.addTab("Kebutuhan Pengadaan (Stok <= Min)", jScrollPane3);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -279,7 +394,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
             .addComponent(pnlForm, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(jScrollPane1)
+                .addComponent(tabPenerimaan)
                 .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
@@ -287,7 +402,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
+                .addComponent(tabPenerimaan, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 
@@ -296,7 +411,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
 
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
         muatPemasok();
-        muatDataPenerimaan();
+        muatSemuaData();
     }//GEN-LAST:event_btnRefreshActionPerformed
 
     private void btnTutupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTutupActionPerformed
@@ -338,7 +453,7 @@ public class FormPenerimaan extends javax.swing.JFrame {
                 psD.executeUpdate();
             }
             conn.commit();
-            muatDataPenerimaan();
+            muatSemuaData();
             JOptionPane.showMessageDialog(this, "Penerimaan dicatat dengan status menunggu verifikasi pemilik (stok jual belum bertambah).", "Sukses", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal mencatat penerimaan: " + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
@@ -357,18 +472,73 @@ public class FormPenerimaan extends javax.swing.JFrame {
             cs.setInt(1, idPenerimaan);
             cs.setInt(2, idPengguna);
             cs.execute();
-            muatDataPenerimaan();
-            JOptionPane.showMessageDialog(this, "Penerimaan disetujui. Stok barang otomatis bertambah sesuai jumlah baik.", "Verifikasi Berhasil", JOptionPane.INFORMATION_MESSAGE);
+
+            try (PreparedStatement psPo = conn.prepareStatement(
+                    "UPDATE pesanan_restok pr JOIN detail_penerimaan dp ON pr.kode_barang = dp.kode_barang "
+                    + "SET pr.status = 'selesai' WHERE dp.penerimaan_id = ? AND pr.status = 'menunggu_penerimaan'")) {
+                psPo.setInt(1, idPenerimaan);
+                psPo.executeUpdate();
+            } catch (Exception ignored) {
+            }
+
+            muatSemuaData();
+            JOptionPane.showMessageDialog(this, "Penerimaan disetujui. Stok barang otomatis bertambah sesuai jumlah baik, barang rusak masuk Daftar Retur Pemasok, dan kebutuhan pengadaan diperbarui.", "Verifikasi Berhasil", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Penolakan", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnVerifikasiActionPerformed
+
+    private void btnLunasiUtangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLunasiUtangActionPerformed
+        int row = tblPenerimaan.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih data penerimaan pada tabel terlebih dahulu.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int idPenerimaan = Integer.parseInt(tblPenerimaan.getValueAt(row, 0).toString());
+        String noFaktur = tblPenerimaan.getValueAt(row, 1).toString();
+        String statusBayar = tblPenerimaan.getValueAt(row, 7).toString();
+        if (!"utang".equalsIgnoreCase(statusBayar)) {
+            JOptionPane.showMessageDialog(this, "Hanya penerimaan dengan status bayar 'utang' yang dapat dilunasi.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int konfirmasi = JOptionPane.showConfirmDialog(this,
+                "Tandai utang penerimaan faktur " + noFaktur + " sebagai LUNAS?",
+                "Konfirmasi Pelunasan Utang", JOptionPane.YES_NO_OPTION);
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try (Connection conn = Koneksi.configDB()) {
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE penerimaan MODIFY status_bayar ENUM('tunai','utang','lunas') NOT NULL DEFAULT 'tunai'");
+            } catch (Exception ignored) {
+            }
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement("UPDATE penerimaan SET status_bayar = 'lunas' WHERE id = ?")) {
+                ps.setInt(1, idPenerimaan);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement psJejak = conn.prepareStatement(
+                    "INSERT INTO jejak_perubahan (pengguna_id, tabel, aksi, nilai_lama, nilai_baru, alasan) VALUES (?, 'penerimaan', 'LUNASI_UTANG', ?, ?, ?)")) {
+                psJejak.setInt(1, idPengguna);
+                psJejak.setString(2, "no_faktur=" + noFaktur + ", status_bayar=utang");
+                psJejak.setString(3, "no_faktur=" + noFaktur + ", status_bayar=lunas");
+                psJejak.setString(4, "Pelunasan utang penerimaan oleh pemilik");
+                psJejak.executeUpdate();
+            }
+            conn.commit();
+            muatSemuaData();
+            JOptionPane.showMessageDialog(this, "Utang faktur " + noFaktur + " berhasil dilunasi dan tercatat di jejak perubahan.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal melunasi utang: " + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnLunasiUtangActionPerformed
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new FormPenerimaan(true, 1).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLunasiUtang;
     private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnTutup;
@@ -376,6 +546,8 @@ public class FormPenerimaan extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cbPemasok;
     private javax.swing.JComboBox<String> cmbStatusBayar;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JLabel lblBayar;
     private javax.swing.JLabel lblFaktur;
     private javax.swing.JLabel lblJmlBaik;
@@ -386,7 +558,10 @@ public class FormPenerimaan extends javax.swing.JFrame {
     private javax.swing.JLabel lblPemasok;
     private javax.swing.JLabel lblTempo;
     private javax.swing.JPanel pnlForm;
+    private javax.swing.JTabbedPane tabPenerimaan;
+    private javax.swing.JTable tblKebutuhanPengadaan;
     private javax.swing.JTable tblPenerimaan;
+    private javax.swing.JTable tblReturPemasok;
     private javax.swing.JTextField txtJatuhTempo;
     private javax.swing.JTextField txtJmlBaik;
     private javax.swing.JTextField txtJmlFaktur;

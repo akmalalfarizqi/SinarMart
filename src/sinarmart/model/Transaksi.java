@@ -38,7 +38,7 @@ public class Transaksi {
     }
 
     private void pastikanBelumLunas() {
-        if ("lunas".equalsIgnoreCase(status)) {
+        if ("lunas".equalsIgnoreCase(status) || "diduga_duplikat".equalsIgnoreCase(status)) {
             throw new IllegalStateException("Transaksi lunas tidak boleh diubah atau dihapus; koreksi hanya melalui retur.");
         }
     }
@@ -104,6 +104,13 @@ public class Transaksi {
         this.kembalian = pembayaran.hitungKembalian(total);
         this.status = "lunas";
         this.waktu = LocalDateTime.now();
+    }
+
+    public void tandaiDidugaDuplikat() {
+        if (!"lunas".equalsIgnoreCase(status) && !"diduga_duplikat".equalsIgnoreCase(status)) {
+            throw new IllegalStateException("Hanya transaksi lunas yang dapat ditandai diduga duplikat.");
+        }
+        this.status = "diduga_duplikat";
     }
 
     public String getNoTransaksi() { return noTransaksi; }

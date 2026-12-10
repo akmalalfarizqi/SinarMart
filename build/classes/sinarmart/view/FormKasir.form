@@ -492,6 +492,8 @@
                           <Component id="btnBukaShift" max="32767" attributes="0"/>
                           <Component id="lblUangFisik" min="-2" max="-2" attributes="0"/>
                           <Component id="txtUangFisik" max="32767" attributes="0"/>
+                          <Component id="lblCatatanKlarifikasi" min="-2" max="-2" attributes="0"/>
+                          <Component id="txtCatatanKlarifikasi" max="32767" attributes="0"/>
                           <Component id="btnTutupShift" pref="240" max="32767" attributes="0"/>
                       </Group>
                       <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
@@ -512,10 +514,14 @@
                               <Component id="txtModalAwal" min="-2" pref="32" max="-2" attributes="0"/>
                               <EmptySpace type="unrelated" max="-2" attributes="0"/>
                               <Component id="btnBukaShift" min="-2" pref="34" max="-2" attributes="0"/>
-                              <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
+                              <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
                               <Component id="lblUangFisik" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="txtUangFisik" min="-2" pref="32" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                              <Component id="lblCatatanKlarifikasi" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace max="-2" attributes="0"/>
+                              <Component id="txtCatatanKlarifikasi" min="-2" pref="32" max="-2" attributes="0"/>
                               <EmptySpace type="unrelated" max="-2" attributes="0"/>
                               <Component id="btnTutupShift" min="-2" pref="34" max="-2" attributes="0"/>
                           </Group>
@@ -550,6 +556,13 @@
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtUangFisik">
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblCatatanKlarifikasi">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Catatan Kas Keluar / Klarifikasi"/>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtCatatanKlarifikasi">
             </Component>
             <Component class="javax.swing.JButton" name="btnTutupShift">
               <Properties>
@@ -608,6 +621,8 @@
                               <Component id="btnKirimUlang" min="-2" max="-2" attributes="0"/>
                               <EmptySpace type="unrelated" max="-2" attributes="0"/>
                               <Component id="btnUjiUbahLunas" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                              <Component id="btnTandaiDuplikat" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="32767" attributes="0"/>
                               <Component id="lblInfoServer" min="-2" max="-2" attributes="0"/>
                           </Group>
@@ -625,6 +640,7 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="btnKirimUlang" alignment="3" min="-2" pref="34" max="-2" attributes="0"/>
                           <Component id="btnUjiUbahLunas" alignment="3" min="-2" pref="34" max="-2" attributes="0"/>
+                          <Component id="btnTandaiDuplikat" alignment="3" min="-2" pref="34" max="-2" attributes="0"/>
                           <Component id="lblInfoServer" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
@@ -672,6 +688,14 @@
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUjiUbahLunasActionPerformed"/>
+              </Events>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnTandaiDuplikat">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Tandai Diduga Duplikat"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTandaiDuplikatActionPerformed"/>
               </Events>
             </Component>
             <Component class="javax.swing.JLabel" name="lblInfoServer">

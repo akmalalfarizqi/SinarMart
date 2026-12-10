@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sinarmart.service;
 
 import java.sql.Connection;
@@ -14,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import sinarmart.model.DetailTransaksi;
+import sinarmart.model.NonTunai;
 import sinarmart.model.Transaksi;
 
 /**
@@ -48,7 +45,7 @@ public class LayananServer {
         }
 
         if (kunciDiterima.contains(trx.getKunciIdempoten())) {
-            return false; 
+            return false;
         }
 
         kunciDiterima.add(trx.getKunciIdempoten());
@@ -56,7 +53,7 @@ public class LayananServer {
         simpanKeDatabaseJikaTersedia(trx);
 
         if (simulasiResponsHilang) {
-            simulasiResponsHilang = false; 
+            simulasiResponsHilang = false;
             throw new RuntimeException("Respons server hilang setelah data tersimpan!");
         }
 
@@ -68,13 +65,14 @@ public class LayananServer {
         String insertTrx = "INSERT INTO transaksi (no_transaksi, kunci_idempoten, shift_id, waktu, subtotal, diskon, total, metode_bayar, nominal_bayar, kembalian, status) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'lunas')";
         String insertDetail = "INSERT INTO detail_transaksi (transaksi_id, kode_barang, jumlah, harga_satuan, harga_beli) VALUES (?, ?, ?, ?, ?)";
+        String insertJejak = "INSERT INTO jejak_perubahan (pengguna_id, tabel, aksi, nilai_lama, nilai_baru, alasan) VALUES (?, 'transaksi', 'PEMBAYARAN_NON_TUNAI', ?, ?, ?)";
 
         try (Connection conn = Koneksi.configDB()) {
             try (PreparedStatement psCek = conn.prepareStatement(cekSql)) {
                 psCek.setString(1, trx.getKunciIdempoten());
                 try (ResultSet rs = psCek.executeQuery()) {
                     if (rs.next()) {
-                        return; 
+                        return;
                     }
                 }
             }
@@ -110,6 +108,19 @@ public class LayananServer {
                     psDet.addBatch();
                 }
                 psDet.executeBatch();
+            }
+
+            if (trx.getPembayaran() instanceof NonTunai) {
+                String ref = ((NonTunai) trx.getPembayaran()).getNoReferensi();
+                if (!ref.isEmpty()) {
+                    try (PreparedStatement psJejak = conn.prepareStatement(insertJejak)) {
+                        psJejak.setInt(1, 2);
+                        psJejak.setString(2, "no_transaksi=" + trx.getNoTransaksi());
+                        psJejak.setString(3, "metode=" + trx.getPembayaran().getMetode() + ", no_referensi=" + ref);
+                        psJejak.setString(4, "Pencatatan nomor referensi pembayaran non-tunai");
+                        psJejak.executeUpdate();
+                    }
+                }
             }
             conn.commit();
         } catch (Exception ignored) {

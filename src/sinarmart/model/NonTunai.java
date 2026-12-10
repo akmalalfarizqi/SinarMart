@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sinarmart.model;
 
 /**
@@ -9,8 +5,19 @@ package sinarmart.model;
  * @author Akmal Alfarizqi
  */
 public class NonTunai extends Pembayaran {
+    private final String noReferensi;
+
     public NonTunai(double totalTransaksi, String metode) {
+        this(totalTransaksi, metode, "");
+    }
+
+    public NonTunai(double totalTransaksi, String metode, String noReferensi) {
         super(totalTransaksi, metode);
+        this.noReferensi = noReferensi == null ? "" : noReferensi.trim();
+    }
+
+    public String getNoReferensi() {
+        return noReferensi;
     }
 
     @Override

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sinarmart.util;
 
 import java.io.IOException;
@@ -14,6 +10,7 @@ import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import sinarmart.model.DetailTransaksi;
+import sinarmart.model.NonTunai;
 import sinarmart.model.Transaksi;
 
 /**
@@ -21,7 +18,7 @@ import sinarmart.model.Transaksi;
  * @author Akmal Alfarizqi
  */
 public class Struk {
-    
+
     public static final String NAMA_TOKO = "TOKO SINAR MART";
     public static final String ALAMAT_TOKO = "Jl. Mawar No. 12, Kota Jakarta Timur";
 
@@ -72,6 +69,12 @@ public class Struk {
                 ? "Tunai"
                 : trx.getPembayaran().getMetode().toUpperCase();
         sb.append(String.format("%-28s %11s\n", labelBayar, formatAngka(trx.getPembayaran().getNominal())));
+        if (trx.getPembayaran() instanceof NonTunai) {
+            String ref = ((NonTunai) trx.getPembayaran()).getNoReferensi();
+            if (!ref.isEmpty()) {
+                sb.append(String.format("No. Ref: %s\n", ref));
+            }
+        }
         sb.append(String.format("%-28s %11s\n", "Kembali", formatAngka(trx.getKembalian())));
         sb.append("----------------------------------------\n");
         sb.append("    Terima kasih, selamat belanja\n");

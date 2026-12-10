@@ -214,6 +214,8 @@ public class FormKasir extends javax.swing.JFrame {
         btnBukaShift = new javax.swing.JButton();
         lblUangFisik = new javax.swing.JLabel();
         txtUangFisik = new javax.swing.JTextField();
+        lblCatatanKlarifikasi = new javax.swing.JLabel();
+        txtCatatanKlarifikasi = new javax.swing.JTextField();
         btnTutupShift = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
         txtInfoShift = new javax.swing.JTextArea();
@@ -222,6 +224,7 @@ public class FormKasir extends javax.swing.JFrame {
         tblRiwayat = new javax.swing.JTable();
         btnKirimUlang = new javax.swing.JButton();
         btnUjiUbahLunas = new javax.swing.JButton();
+        btnTandaiDuplikat = new javax.swing.JButton();
         lblInfoServer = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -507,6 +510,8 @@ public class FormKasir extends javax.swing.JFrame {
 
         lblUangFisik.setText("Uang Fisik Akhir Shift (Rp)");
 
+        lblCatatanKlarifikasi.setText("Catatan Kas Keluar / Klarifikasi");
+
         btnTutupShift.setFont(new java.awt.Font("Segoe UI", 1, 12)); 
         btnTutupShift.setText("Tutup & Kunci Shift");
         btnTutupShift.addActionListener(new java.awt.event.ActionListener() {
@@ -533,6 +538,8 @@ public class FormKasir extends javax.swing.JFrame {
                     .addComponent(btnBukaShift, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(lblUangFisik)
                     .addComponent(txtUangFisik)
+                    .addComponent(lblCatatanKlarifikasi)
+                    .addComponent(txtCatatanKlarifikasi)
                     .addComponent(btnTutupShift, javax.swing.GroupLayout.DEFAULT_SIZE, 240, Short.MAX_VALUE))
                 .addGap(24, 24, 24)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 566, Short.MAX_VALUE)
@@ -550,10 +557,14 @@ public class FormKasir extends javax.swing.JFrame {
                         .addComponent(txtModalAwal, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnBukaShift, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(32, 32, 32)
+                        .addGap(24, 24, 24)
                         .addComponent(lblUangFisik)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtUangFisik, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(lblCatatanKlarifikasi)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtCatatanKlarifikasi, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnTutupShift, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(86, Short.MAX_VALUE))
@@ -594,6 +605,13 @@ public class FormKasir extends javax.swing.JFrame {
             }
         });
 
+        btnTandaiDuplikat.setText("Tandai Diduga Duplikat");
+        btnTandaiDuplikat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTandaiDuplikatActionPerformed(evt);
+            }
+        });
+
         lblInfoServer.setFont(new java.awt.Font("Segoe UI", 1, 13)); 
         lblInfoServer.setText("Data di Server: 0 transaksi");
 
@@ -609,6 +627,8 @@ public class FormKasir extends javax.swing.JFrame {
                         .addComponent(btnKirimUlang)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnUjiUbahLunas)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnTandaiDuplikat)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(lblInfoServer)))
                 .addGap(16, 16, 16))
@@ -622,6 +642,7 @@ public class FormKasir extends javax.swing.JFrame {
                 .addGroup(pnlTabRiwayatLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnKirimUlang, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnUjiUbahLunas, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTandaiDuplikat, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblInfoServer))
                 .addGap(22, 22, 22))
         );
@@ -657,6 +678,7 @@ public class FormKasir extends javax.swing.JFrame {
             totalTunaiShift = 0;
             totalQrisShift = 0;
             totalTransferShift = 0;
+            txtCatatanKlarifikasi.setText("");
             mulaiTransaksiBaru();
             perbaruiTampilanStatus();
             perbaruiRingkasanShift();
@@ -675,8 +697,33 @@ public class FormKasir extends javax.swing.JFrame {
                 return;
             }
             double uangFisik = Double.parseDouble(txtUangFisik.getText().trim());
+            String catatan = txtCatatanKlarifikasi.getText().trim();
             shiftAktif.tutupShift(uangFisik, totalTunaiShift);
             double seharusnya = shiftAktif.getModalAwal() + totalTunaiShift;
+            boolean perluKlarifikasi = Math.abs(shiftAktif.getSelisih()) > 0.001 || !catatan.isEmpty();
+
+            try (Connection conn = Koneksi.configDB()) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE shift SET waktu_tutup = NOW(), uang_fisik = ?, selisih = ?, terkunci = 1, catatan_klarifikasi = ? WHERE id = ?")) {
+                    ps.setDouble(1, uangFisik);
+                    ps.setDouble(2, shiftAktif.getSelisih());
+                    ps.setString(3, catatan.isEmpty() ? null : catatan);
+                    ps.setInt(4, shiftAktif.getId());
+                    ps.executeUpdate();
+                }
+                if (perluKlarifikasi) {
+                    try (PreparedStatement psJejak = conn.prepareStatement(
+                            "INSERT INTO jejak_perubahan (pengguna_id, tabel, aksi, nilai_lama, nilai_baru, alasan) VALUES (?, 'shift', 'TUTUP_SHIFT_KLARIFIKASI', ?, ?, ?)")) {
+                        psJejak.setInt(1, shiftAktif.getKasirId());
+                        psJejak.setString(2, "seharusnya=Rp" + Struk.formatAngka(seharusnya));
+                        psJejak.setString(3, "fisik=Rp" + Struk.formatAngka(uangFisik) + ", selisih=Rp" + Struk.formatAngka(shiftAktif.getSelisih()));
+                        psJejak.setString(4, catatan.isEmpty() ? "Selisih kas akhir shift" : catatan);
+                        psJejak.executeUpdate();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+
             txtInfoShift.setText(
                     "Status Shift                   : DITUTUP & TERKUNCI\n"
                     + "Kasir                          : " + namaKasir + "\n"
@@ -687,7 +734,9 @@ public class FormKasir extends javax.swing.JFrame {
                     + "Penjualan Transfer             : Rp" + Struk.formatAngka(totalTransferShift) + "\n"
                     + "Uang Seharusnya (Modal + Tunai): Rp" + Struk.formatAngka(seharusnya) + "\n"
                     + "Uang Fisik Laci                : Rp" + Struk.formatAngka(uangFisik) + "\n"
-                    + "Selisih                        : Rp" + Struk.formatAngka(shiftAktif.getSelisih())
+                    + "Selisih                        : Rp" + Struk.formatAngka(shiftAktif.getSelisih()) + "\n"
+                    + "Status Klarifikasi             : " + (perluKlarifikasi ? "PERLU KLARIFIKASI" : "SESUAI") + "\n"
+                    + "Catatan Klarifikasi            : " + (catatan.isEmpty() ? "-" : catatan)
             );
             perbaruiTampilanStatus();
             JOptionPane.showMessageDialog(this, "Shift berhasil ditutup dan dikunci.", "Informasi", JOptionPane.INFORMATION_MESSAGE);
@@ -764,7 +813,17 @@ public class FormKasir extends javax.swing.JFrame {
                 double nominal = Double.parseDouble(txtNominal.getText().trim());
                 pembayaran = new Tunai(nominal);
             } else {
-                pembayaran = new NonTunai(transaksiAktif.getTotal(), metode);
+                String noRef = JOptionPane.showInputDialog(
+                        this,
+                        "Masukkan Nomor Referensi " + metode.toUpperCase() + ":",
+                        "Nomor Referensi Non-Tunai",
+                        JOptionPane.QUESTION_MESSAGE
+                );
+                if (noRef == null || noRef.trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Nomor referensi wajib diisi untuk pembayaran " + metode.toUpperCase() + ".", "Validasi", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                pembayaran = new NonTunai(transaksiAktif.getTotal(), metode, noRef.trim());
             }
 
             transaksiAktif.lunasi(pembayaran);
@@ -841,6 +900,53 @@ public class FormKasir extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnUjiUbahLunasActionPerformed
 
+    private void btnTandaiDuplikatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTandaiDuplikatActionPerformed
+        int row = tblRiwayat.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih transaksi pada tabel riwayat terlebih dahulu.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String noTrx = tblRiwayat.getValueAt(row, 0).toString();
+        String alasan = JOptionPane.showInputDialog(
+                this,
+                "Masukkan alasan penandaan diduga duplikat untuk " + noTrx + ":",
+                "Tandai Diduga Duplikat",
+                JOptionPane.QUESTION_MESSAGE
+        );
+        if (alasan == null || alasan.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Alasan penandaan duplikat wajib diisi.", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        for (Transaksi t : antrean.getRiwayatLokal()) {
+            if (t.getNoTransaksi().equals(noTrx)) {
+                t.tandaiDidugaDuplikat();
+                break;
+            }
+        }
+
+        try (Connection conn = Koneksi.configDB()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement("UPDATE transaksi SET status = 'diduga_duplikat' WHERE no_transaksi = ?")) {
+                ps.setString(1, noTrx);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement psJejak = conn.prepareStatement(
+                    "INSERT INTO jejak_perubahan (pengguna_id, tabel, aksi, nilai_lama, nilai_baru, alasan) VALUES (?, 'transaksi', 'TANDAI_DUPLIKAT', ?, ?, ?)")) {
+                psJejak.setInt(1, shiftAktif != null ? shiftAktif.getKasirId() : 2);
+                psJejak.setString(2, "no_transaksi=" + noTrx + ", status=lunas");
+                psJejak.setString(3, "no_transaksi=" + noTrx + ", status=diduga_duplikat");
+                psJejak.setString(4, alasan.trim());
+                psJejak.executeUpdate();
+            }
+            conn.commit();
+        } catch (Exception ignored) {
+        }
+
+        perbaruiRiwayat();
+        JOptionPane.showMessageDialog(this, "Transaksi " + noTrx + " ditandai 'diduga_duplikat' (nominal tidak dihapus) dan dicatat di jejak perubahan.", "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+    }//GEN-LAST:event_btnTandaiDuplikatActionPerformed
+
     private void btnReturActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturActionPerformed
         new FormRetur(false, 2).setVisible(true);
     }//GEN-LAST:event_btnReturActionPerformed
@@ -865,6 +971,7 @@ public class FormKasir extends javax.swing.JFrame {
     private javax.swing.JButton btnKirimUlang;
     private javax.swing.JButton btnRetur;
     private javax.swing.JButton btnTambah;
+    private javax.swing.JButton btnTandaiDuplikat;
     private javax.swing.JButton btnToggleKoneksi;
     private javax.swing.JButton btnTutupShift;
     private javax.swing.JButton btnUbahJumlah;
@@ -877,6 +984,7 @@ public class FormKasir extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JLabel lblCari;
+    private javax.swing.JLabel lblCatatanKlarifikasi;
     private javax.swing.JLabel lblDiskon;
     private javax.swing.JLabel lblInfoServer;
     private javax.swing.JLabel lblJumlah;
@@ -899,6 +1007,7 @@ public class FormKasir extends javax.swing.JFrame {
     private javax.swing.JTable tblRiwayat;
     private javax.swing.JTextArea txtAreaStruk;
     private javax.swing.JTextField txtCari;
+    private javax.swing.JTextField txtCatatanKlarifikasi;
     private javax.swing.JTextArea txtInfoShift;
     private javax.swing.JTextField txtJumlah;
     private javax.swing.JTextField txtModalAwal;
